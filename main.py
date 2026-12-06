@@ -80,6 +80,7 @@ FONT = {
 "7": ("111111", "000001", "000010", "000100", "001000", "001000", "001000", "000000"),
 "8": ("011110", "100001", "100001", "011110", "100001", "100001", "011110", "000000"),
 "9": ("011110", "100001", "100001", "011111", "000001", "000001", "011110", "000000"),
+}
 FONT.update({
 "a": ("000000", "000000", "000000", "011110", "000001", "011111", "100001", "011111"),
 "b": ("000000", "100000", "100000", "111110", "100001", "100001", "100001", "111110"),
@@ -113,6 +114,7 @@ FONT.update({
 ":": ("000000", "000000", "011000", "000000", "000000", "011000", "000000", "000000"),
 ";": ("000000", "000000", "011000", "000000", "000000", "011000", "011000", "010000"),
 "!": ("001100", "001100", "001100", "001100", "001100", "000000", "001100", "000000"),
+"|": ("001100", "001100", "001100", "001100", "001100", "001100", "001100", "000000"),
 "?": ("011110", "100001", "000001", "000110", "001100", "000000", "001100", "000000"),
 "'": ("001100", "001100", "010000", "000000", "000000", "000000", "000000", "000000"),
 '"': ("010010", "010010", "010010", "000000", "000000", "000000", "000000", "000000"),
@@ -210,6 +212,20 @@ class Canvas:
         for y in range(y1, y3 + 1):
             xs = []
             for (ax, ay), (bx, by) in (((x1, y1), (x2, y2)), ((x2, y2), (x3, y3)), ((x1, y1), (x3, y3))):
+                if ay == by:
+                    continue
+                if min(ay, by) <= y <= max(ay, by):
+                    xs.append(ax + (bx - ax) * (y - ay) // (by - ay))
+            if len(xs) >= 2:
+                self.rect(min(xs), y, max(xs) - min(xs) + 1, 1, c)
+
+    def poly(self, pts, c):
+        ys = [p[1] for p in pts]
+        for y in range(min(ys), max(ys) + 1):
+            xs = []
+            n = len(pts)
+            for i in range(n):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
                 if ay == by:
                     continue
                 if min(ay, by) <= y <= max(ay, by):
@@ -442,31 +458,31 @@ LEADS = [
 
 GRID = [
     ("CHINA SAMPLES ASTEROID",
-     "Tianwen-2 touches 2016HO3 at 03:59 UTC. China is the 3rd nation to sample an asteroid.",
+     "Tianwen-2 touches 2016HO3, 03:59 UTC. China 3rd to sample.",
      "CNSA", "asteroid"),
     ("GAMBIA VOTES WITH MARBLES",
-     "1.15m voters drop marbles in drums. Barrow seeks a 3rd term; results due Sunday.",
+     "1.15m voters drop marbles in drums. Barrow seeks a 3rd term.",
      "AP", "marble"),
     ("HOUTHIS HIT RIYADH, FARASAN",
-     "Missiles strike Saudi sites. The Saudi-led coalition answers with a decisive response.",
+     "Missiles strike Saudi sites. The coalition answers in kind.",
      "SPA", "missile"),
     ("HADJAR TAKES FIRST F1 POLE",
-     "1:23.956 at Yas Marina. The Red Bull rookie beats champion Antonelli by 0.117.",
+     "1:23.956 at Yas Marina. Hadjar beats Antonelli by 0.117.",
      "FIA", "racecar"),
     ("MARCHAND SMASHES 400M WR",
-     "3:52.23 in Beijing. His 4th world record of the week at the short-course worlds.",
+     "3:52.23 in Beijing. His 4th world record of the week.",
      "REUTERS", "swim"),
     ("MI6: 600,000 RUSSIANS KILLED",
-     "Chief Metreweli warns of catastrophic AI risk and urges work with China.",
+     "Metreweli: catastrophic AI risk. Work with China urged.",
      "MI6", "skyline"),
     ("NVIDIA DELAYS 10-Q",
-     "Chipmaker cites weak financial controls as Huang is pressed in Congress.",
+     "Chipmaker cites weak controls. Huang pressed in Congress.",
      "SEC", "chip"),
     ("F-16 DOWN OVER HORMUZ",
      "US fighter jet goes down in the strait. The pilot is rescued.",
      "USN", "jet"),
     ("DOUGLASS WR TWICE",
-     "22.65 in Beijing. The American star sets two world records in one day.",
+     "22.65 in Beijing. The American star sets two world records.",
      "REUTERS", "swim2"),
     ("SYRIA LEADER IN DOHA",
      "Al-Sharaa arrives in Qatar for the Doha Forum 2026.",
@@ -569,16 +585,16 @@ def build():
         y = 334 + row * 115
         cv.rect(x, y, 188, 111, WHITE)
         cv.rect(x, y, 188, 1, LGREY)
-        SCENES[scene](cv, x + 4, y + 4, 180, 42)
-        ty = y + 50
+        SCENES[scene](cv, x + 4, y + 4, 180, 36)
+        ty = y + 44
         for ln in wrap(title, 15):
             cv.text(x + 4, ty, ln, 2, INK)
             ty += 18
         by = ty + 2
-        for ln in wrap(body, 31)[:3]:
+        for ln in wrap(body, 31)[:2]:
             cv.text(x + 4, by, ln, 1, (60, 62, 66))
             by += 10
-        cv.text(x + 4, y + 100, src, 1, RED)
+        cv.text(x + 4, y + 102, src, 1, RED)
     # ---- map + UTC timeline ---------------------------------------------
     mx, my, mw, mh = 16, 564, 624, 196
     cv.rect(mx, my, mw, mh, (200, 220, 240))
